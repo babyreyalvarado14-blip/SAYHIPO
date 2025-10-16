@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAY HI — Created by Babyrey Alvarado</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#b79a7d">
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: #f6f1e7; color: #3b2f2f; margin: 0; padding: 0; }
+    header { background: #b79a7d; color: white; text-align: center; padding: 1rem; font-size: 1.5rem; font-weight: bold; }
+    .container { width: 90%; max-width: 500px; margin: 2rem auto; background: #fffaf3; border-radius: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); padding: 1rem; }
+    .login, .signup { display: none; flex-direction: column; gap: 0.5rem; }
+    input, button, textarea { font-family: inherit; font-size: 1rem; padding: 0.6rem; border-radius: 10px; border: 1px solid #cdbca8; }
+    button { background: #b79a7d; color: white; border: none; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    .feed { display: none; }
+    .post { background: #fff; border-radius: 12px; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #e2d8c8; }
+    .post img, .post video { width: 100%; border-radius: 10px; margin-top: 0.5rem; }
+    .reacts { display: flex; gap: 1rem; margin-top: 0.5rem; }
+    .react { cursor: pointer; font-size: 1.3rem; }
+    .react.active { transform: scale(1.3); }
+  </style>
+</head>
+<body>
+  <header>SAY HI — Created by Babyrey Alvarado</header>
+  <div class="container">
+    <div id="auth">
+      <div class="login" id="login">
+        <h3>Login</h3>
+        <input type="text" id="loginUser" placeholder="Username">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p>Wala ka pang account? <a href="#" onclick="showSignup()">Sign up</a></p>
+      </div>
+      <div class="signup" id="signup">
+        <h3>Sign up</h3>
+        <input type="text" id="newUser" placeholder="Create username">
+        <input type="password" id="newPass" placeholder="Create password">
+        <button onclick="signup()">Sign up</button>
+        <p>May account ka na? <a href="#" onclick="showLogin()">Login</a></p>
+      </div>
+    </div>
+    <div class="feed" id="feed">
+      <h3>Welcome, <span id="userDisplay"></span> 👋</h3>
+      <textarea id="postText" placeholder="Anong gusto mong sabihin?"></textarea>
+      <input type="file" id="postFile" accept="image/*,video/*">
+      <button onclick="addPost()">Post</button>
+      <hr>
+      <div id="posts"></div>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <script>
+    const loginDiv = document.getElementById('login');
+    const signupDiv = document.getElementById('signup');
+    const feedDiv = document.getElementById('feed');
+    function showSignup() { loginDiv.style.display='none'; signupDiv.style.display='flex'; }
+    function showLogin() { signupDiv.style.display='none'; loginDiv.style.display='flex'; }
+    function signup() {
+      const user = document.getElementById('newUser').value;
+      const pass = document.getElementById('newPass').value;
+      if(user && pass){ localStorage.setItem('user_'+user, pass); alert('Account created!'); showLogin(); }
+      else alert('Please fill all fields.');
+    }
+    function login() {
+      const user = document.getElementById('loginUser').value;
+      const pass = document.getElementById('loginPass').value;
+      if(localStorage.getItem('user_'+user)===pass){ localStorage.setItem('loggedIn', user); showFeed(); }
+      else alert('Invalid credentials');
+    }
+    function showFeed() {
+      document.getElementById('userDisplay').innerText=localStorage.getItem('loggedIn');
+      loginDiv.style.display='none'; signupDiv.style.display='none'; feedDiv.style.display='block';
+    }
+    function logout() { localStorage.removeItem('loggedIn'); feedDiv.style.display='none'; showLogin(); }
+    function addPost() {
+      const text=document.getElementById('postText').value;
+      const fileInput=document.getElementById('postFile'); const file=fileInput.files[0]; const posts=document.getElementById('posts');
+      if(!text && !file){ alert('Write something or upload a file!'); return; }
+      const postDiv=document.createElement('div'); postDiv.className='post';
+      let media=''; if(file){ const url=URL.createObjectURL(file);
+        if(file.type.startsWith('image')) media=`<img src="${url}" alt="">`;
+        else if(file.type.startsWith('video')) media=`<video controls src="${url}"></video>`;
+      }
+      postDiv.innerHTML=`<p>${text}</p>${media}<div class="reacts"><span class="react" onclick="react(this,'⭐')">⭐</span><span class="react" onclick="react(this,'❤️')">❤️</span></div>`;
+      posts.prepend(postDiv); document.getElementById('postText').value=''; fileInput.value='';
+    }
+    function react(el,type){ el.classList.toggle('active'); }
+    window.onload = ()=>{ if(localStorage.getItem('loggedIn')) showFeed(); else showLogin(); };
+  </script>
+</body>
+</html>
